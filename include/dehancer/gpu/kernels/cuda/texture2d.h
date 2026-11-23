@@ -138,6 +138,15 @@ struct texture2d : public texture {
 		return is_half_ ? read_text_ushort4(coords) : tex2D<T>(texture_normalized_, coords.x, coords.y);
 	}
 
+	// Pixel-space sampler coordinates: each texel center is at i + 0.5.
+	__device__ T read_linear_pixel(float2 coords) const {
+		if (normalized_coords_) {
+			coords.x /= static_cast<float>(width_);
+			coords.y /= static_cast<float>(height_);
+		}
+		return read(coords);
+	}
+
 	__device__ T read_pixel(int2 gid) const {
 		T data;
 		if (is_half_) {
