@@ -70,9 +70,9 @@ namespace dehancer {
               // Specify texture object parameters
               cudaTextureDesc texDesc{};
               memset(&texDesc, 0, sizeof(texDesc));
-              texDesc.addressMode[0]   = cudaAddressModeMirror;
-              texDesc.addressMode[1]   = cudaAddressModeMirror;
-              texDesc.addressMode[2]   = cudaAddressModeMirror;
+              texDesc.addressMode[0]   = cudaAddressModeClamp;
+              texDesc.addressMode[1]   = cudaAddressModeClamp;
+              texDesc.addressMode[2]   = cudaAddressModeClamp;
               /***
                * ALWAYS LINEAR! IT USES for LUT interpolations only
                */
@@ -108,12 +108,7 @@ namespace dehancer {
             __device__
             T read_text_ushort4(C coords) const {
                 auto d = tex3D<ushort4>(texture_, coords.x, coords.y, coords.z);
-                return float4({
-                  clamp((float)(d.x)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(d.y)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(d.z)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(d.w)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f)
-                });
+                return dehancer_half4_to_float4(d);
             }
             
 //            template<class C>
@@ -163,12 +158,7 @@ namespace dehancer {
               if (is_half_) {
                 ushort4 uc;
                 surf3Dread(&uc, surface_, gid.x * sizeof(ushort4) , gid.y,  gid.z , cudaBoundaryModeClamp);
-                data = float4({
-                  clamp((float)(uc.x)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(uc.y)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(uc.z)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(uc.w)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f)
-                });
+                data = dehancer_half4_to_float4(uc);
               }
               else {
                 surf3Dread(&data, surface_, gid.x * pitch_, gid.y,  gid.z, cudaBoundaryModeClamp);
@@ -180,12 +170,7 @@ namespace dehancer {
                         template<class C>
             __device__
             void write_ushort4(T color, C coords) {
-                ushort4 uc =  ushort4({
-                  clamp((ushort)(color.x*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_),
-                  clamp((ushort)(color.y*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_),
-                  clamp((ushort)(color.z*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_),
-                  clamp((ushort)(color.w*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_)
-                });
+                ushort4 uc = dehancer_float4_to_half4(color);
                 surf3Dwrite(uc, surface_, coords.x * sizeof(ushort4) , coords.y ,  coords.z ,cudaBoundaryModeClamp);
             }
             

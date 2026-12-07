@@ -19,6 +19,17 @@ constexpr sampler linear_normalized_sampler(address::mirrored_repeat,
                                             mip_filter::linear
                                             );
 
+/***
+ * LUT (1D/3D) lookups: out-of-range coordinates are not mirrored, they take the edge value.
+ */
+constexpr sampler linear_lut_sampler(address::clamp_to_edge,
+                                     filter::linear,
+                                     coord::normalized,
+                                     mag_filter::linear,
+                                     min_filter::linear,
+                                     mip_filter::linear
+                                     );
+
 constexpr sampler nearest_sampler(address::clamp_to_zero, filter::nearest, coord::pixel);
 
 #define  get_num_blocks_1d() ((int)__dehancer_grid_size_1d__)
@@ -125,14 +136,14 @@ static inline float4 __attribute__((overloadable)) read_image(texture1d_read_t s
 }
 
 static inline float4 __attribute__((overloadable)) read_image(texture1d_read_t source, float coords) {
-  return source.sample(linear_normalized_sampler, coords);
+  return source.sample(linear_lut_sampler, coords);
 }
 
 static inline float4 __attribute__((overloadable)) read_image(texture1d_read_t source, float4 coords) {
   float4 color = coords;
-  color.x = source.sample(linear_normalized_sampler, color.x).x;
-  color.y = source.sample(linear_normalized_sampler, color.y).y;
-  color.z = source.sample(linear_normalized_sampler, color.z).z;
+  color.x = source.sample(linear_lut_sampler, color.x).x;
+  color.y = source.sample(linear_lut_sampler, color.y).y;
+  color.z = source.sample(linear_lut_sampler, color.z).z;
   return color;
 }
 
@@ -166,11 +177,11 @@ static inline float4 __attribute__((overloadable)) read_image(texture3d_read_t s
 }
 
 static inline float4 __attribute__((overloadable)) read_image(texture3d_read_t source, float3 coords) {
-  return source.sample(linear_normalized_sampler, coords);
+  return source.sample(linear_lut_sampler, coords);
 }
 
 static inline float4 __attribute__((overloadable)) read_image(texture3d_read_t source, float4 coords) {
-  return source.sample(linear_normalized_sampler, coords.xyz);
+  return source.sample(linear_lut_sampler, coords.xyz);
 }
 
 static inline void __attribute__((overloadable)) write_image(texture3d_write_t destination, float4 color, int3 gid) {

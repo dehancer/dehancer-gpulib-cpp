@@ -73,8 +73,8 @@ namespace dehancer {
               // Specify texture object parameters
               cudaTextureDesc texDesc{};
               memset(&texDesc, 0, sizeof(texDesc));
-              texDesc.addressMode[0]   = cudaAddressModeMirror;
-              texDesc.addressMode[1]   = cudaAddressModeMirror;
+              texDesc.addressMode[0]   = cudaAddressModeClamp;
+              texDesc.addressMode[1]   = cudaAddressModeClamp;
               texDesc.filterMode       = cudaFilterModePoint;
               texDesc.readMode         = cudaReadModeElementType;
               texDesc.normalizedCoords = normalized_coords_;

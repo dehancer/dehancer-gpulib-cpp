@@ -11,10 +11,24 @@
 #include <cuda_fp16.h>
 
 
-#define _HALF_FLOAT_SIZE_BASE_ (65535)
-#define _HALF_FLOAT_SIZE_      (_HALF_FLOAT_SIZE_BASE_>>1)
-#define _HALF_FLOAT_SIZE_MAX_  ((float)_HALF_FLOAT_SIZE_)
-#define _HALF_USHORT_SIZE_MAX_ ((ushort)(_HALF_FLOAT_SIZE_))
+
+/***
+ * Half textures keep raw IEEE 754 binary16 bits in ushort4 storage.
+ * No normalization or clamping is applied, so values outside 0..1 survive.
+ */
+__device__ __forceinline__ float4 dehancer_half4_to_float4(ushort4 u) {
+  return make_float4(__half2float(__ushort_as_half(u.x)),
+                     __half2float(__ushort_as_half(u.y)),
+                     __half2float(__ushort_as_half(u.z)),
+                     __half2float(__ushort_as_half(u.w)));
+}
+
+__device__ __forceinline__ ushort4 dehancer_float4_to_half4(float4 c) {
+  return make_ushort4(__half_as_ushort(__float2half_rn(c.x)),
+                      __half_as_ushort(__float2half_rn(c.y)),
+                      __half_as_ushort(__float2half_rn(c.z)),
+                      __half_as_ushort(__float2half_rn(c.w)));
+}
 
 namespace dehancer {
     

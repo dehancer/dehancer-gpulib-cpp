@@ -98,7 +98,7 @@ inline DHCR_DEVICE_FUNC float4 __attribute__((overloadable)) blend_normal(float4
   outputColor.z = (c1.z * c1.w + c2.z * c2.w * (1.0f - c1.w))/alphaDivisor;
   outputColor.w = a;
   
-  return clamp(outputColor, to_float4(-0.0f), to_float4(+1.0f));
+  return outputColor;
 }
 
 inline  DHCR_DEVICE_FUNC float4 blend_luminosity(float4 baseColor, float4 overlayColor)
@@ -151,22 +151,22 @@ inline DHCR_DEVICE_FUNC float4 blend_color(float4 base, float4 overlay){
 inline DHCR_DEVICE_FUNC float4 blend_add(float4 base, float4 overlay){
   float3 base_rgb = to_float3(base);
   float3 overlay_rgb = to_float3(overlay);
-  return clamp(to_float4(mix(base_rgb,
-                               clamp(base_rgb+overlay_rgb, 0.0f, 1.0f),
-                               to_float3(overlay.w)),1.0f), to_float4(0.0f), to_float4(1.0f));
+  return to_float4(mix(base_rgb,
+                       base_rgb+overlay_rgb,
+                       to_float3(overlay.w)),1.0f);
 }
 
 inline DHCR_DEVICE_FUNC float4 blend_subtract(float4 base, float4 overlay){
   float3 base_rgb = to_float3(base);
   float3 overlay_rgb = to_float3(overlay);
-  return clamp(to_float4(mix(base_rgb,
-                               clamp(base_rgb-overlay_rgb, 0.0f, 1.0f),
-                               to_float3(overlay.w)),1.0f), to_float4(0.0f), to_float4(1.0f));
+  return to_float4(mix(base_rgb,
+                       base_rgb-overlay_rgb,
+                       to_float3(overlay.w)),1.0f);
 }
 
 inline DHCR_DEVICE_FUNC float4 __attribute__((overloadable)) blend(float4 base, float4 overlay, DHCR_BlendingMode mode, float4 opacity){
   
-  float3 base_opacity = clamp(to_float3(opacity), 0.0f, 1.0f);
+  float3 base_opacity = to_float3(opacity);
   
   float3 overlay_rgb  = to_float3(overlay);
   float4 result = to_float4(overlay_rgb, opacity.w);

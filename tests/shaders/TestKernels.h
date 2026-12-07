@@ -280,4 +280,70 @@ DHCR_KERNEL void kernel_gradient(
   
 }
 
+/***
+ * Out-of-range (HDR) value tests: nothing here may clip values to 0..1
+ */
+
+/***
+ * Fill every texel with a constant that is outside 0..1
+ */
+DHCR_KERNEL void kernel_hdr_fill(
+        texture2d_write_t destination DHCR_BIND_TEXTURE(0),
+        DHCR_CONST_ARG float4_ref_t     value DHCR_BIND_BUFFER(1)
+        DHCR_KERNEL_GID_2D
+)
+{
+  Texel2d tex; get_kernel_texel2d(destination, tex);
+  if (!get_texel_boundary(tex)) return;
+  write_image(destination, value, tex.gid);
+}
+
+/***
+ * Blend constants and store result in the first texel
+ */
+DHCR_KERNEL void kernel_hdr_blend(
+        texture2d_write_t destination DHCR_BIND_TEXTURE(0),
+        DHCR_CONST_ARG float4_ref_t       base DHCR_BIND_BUFFER(1),
+        DHCR_CONST_ARG float4_ref_t    overlay DHCR_BIND_BUFFER(2),
+        DHCR_CONST_ARG float4_ref_t    opacity DHCR_BIND_BUFFER(3),
+        DHCR_CONST_ARG int_ref_t          mode DHCR_BIND_BUFFER(4)
+        DHCR_KERNEL_GID_2D
+)
+{
+  Texel2d tex; get_kernel_texel2d(destination, tex);
+  if (!get_texel_boundary(tex)) return;
+  float4 result = blend(base, overlay, (DHCR_BlendingMode)mode, opacity);
+  write_image(destination, result, tex.gid);
+}
+
+/***
+ * Sample 1D LUT at an arbitrary (possibly out of 0..1) coordinate
+ */
+DHCR_KERNEL void kernel_hdr_lut1d_sample(
+        texture1d_read_t        lut DHCR_BIND_TEXTURE(0),
+        texture2d_write_t destination DHCR_BIND_TEXTURE(1),
+        DHCR_CONST_ARG float_ref_t  coord DHCR_BIND_BUFFER(2)
+        DHCR_KERNEL_GID_2D
+)
+{
+  Texel2d tex; get_kernel_texel2d(destination, tex);
+  if (!get_texel_boundary(tex)) return;
+  write_image(destination, read_image(lut, coord), tex.gid);
+}
+
+/***
+ * Sample 3D LUT at an arbitrary (possibly out of 0..1) coordinate
+ */
+DHCR_KERNEL void kernel_hdr_lut3d_sample(
+        texture3d_read_t        lut DHCR_BIND_TEXTURE(0),
+        texture2d_write_t destination DHCR_BIND_TEXTURE(1),
+        DHCR_CONST_ARG float4_ref_t coords DHCR_BIND_BUFFER(2)
+        DHCR_KERNEL_GID_2D
+)
+{
+  Texel2d tex; get_kernel_texel2d(destination, tex);
+  if (!get_texel_boundary(tex)) return;
+  write_image(destination, read_image(lut, to_float3(coords)), tex.gid);
+}
+
 #endif //DEHANCER_GPULIB_TEST_KERNELS_CPP

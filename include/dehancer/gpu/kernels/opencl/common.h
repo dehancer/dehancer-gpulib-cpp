@@ -14,6 +14,8 @@
 #endif
 
 __constant sampler_t linear_normalized_sampler = CLK_NORMALIZED_COORDS_TRUE | CLK_ADDRESS_MIRRORED_REPEAT | CLK_FILTER_LINEAR;
+/* LUT (1D/3D) lookups: out-of-range coordinates take the edge value instead of mirroring */
+__constant sampler_t linear_lut_sampler = CLK_NORMALIZED_COORDS_TRUE | CLK_ADDRESS_CLAMP_TO_EDGE | CLK_FILTER_LINEAR;
 __constant sampler_t nearest_sampler = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_CLAMP_TO_EDGE | CLK_FILTER_NEAREST;
 
 #define texture1d_read_t DHCR_READ_ONLY image1d_t
@@ -133,14 +135,14 @@ static inline float4 __attribute__((overloadable)) read_image(__read_only image1
 }
 
 static inline float4 __attribute__((overloadable)) read_image(__read_only image1d_t source, float coords) {
-  return read_imagef(source, linear_normalized_sampler, coords);
+  return read_imagef(source, linear_lut_sampler, coords);
 }
 
 static inline float4 __attribute__((overloadable)) read_image(__read_only image1d_t source, float4 coords) {
   float4 color = coords;
-  color.x = read_imagef(source, linear_normalized_sampler, color.x).x;
-  color.y = read_imagef(source, linear_normalized_sampler, color.y).y;
-  color.z = read_imagef(source, linear_normalized_sampler, color.z).z;
+  color.x = read_imagef(source, linear_lut_sampler, color.x).x;
+  color.y = read_imagef(source, linear_lut_sampler, color.y).y;
+  color.z = read_imagef(source, linear_lut_sampler, color.z).z;
   return color;
 }
 
@@ -168,11 +170,11 @@ static inline float4 __attribute__((overloadable)) read_image(__read_only image3
 }
 
 static inline float4 __attribute__((overloadable)) read_image(__read_only image3d_t source, float3 coords) {
-  return read_imagef(source, linear_normalized_sampler, (float4){coords.x,coords.y,coords.z,0});
+  return read_imagef(source, linear_lut_sampler, (float4){coords.x,coords.y,coords.z,0});
 }
 
 static inline float4 __attribute__((overloadable)) read_image(__read_only image3d_t source, float4 coords) {
-  return read_imagef(source, linear_normalized_sampler, coords);
+  return read_imagef(source, linear_lut_sampler, coords);
 }
 
 static inline void __attribute__((overloadable)) write_image(__write_only image3d_t destination, float4 color, int3 gid) {

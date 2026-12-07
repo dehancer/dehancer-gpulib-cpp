@@ -116,12 +116,7 @@ namespace dehancer {
             __device__
             T read_text_ushort4(C coords) const {
                 auto d = tex2D<ushort4>(texture_normalized_, coords.x, coords.y);
-                return float4({
-                  clamp((float)(d.x)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(d.y)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(d.z)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(d.w)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f)
-                });
+                return dehancer_half4_to_float4(d);
             }
       
             template<class C>
@@ -151,12 +146,7 @@ namespace dehancer {
               if (is_half_) {
                 ushort4 uc;
                 surf2Dread(&uc, surface_, gid.x * sizeof(ushort4) , gid.y , cudaBoundaryModeClamp);
-                data = float4({
-                  clamp((float)(uc.x)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(uc.y)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(uc.z)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f),
-                  clamp((float)(uc.w)/_HALF_FLOAT_SIZE_MAX_, 0.0f, 1.0f)
-                });
+                data = dehancer_half4_to_float4(uc);
               }
               else {
                 surf2Dread(&data, surface_, gid.x * pitch_, gid.y, cudaBoundaryModeClamp);
@@ -167,12 +157,7 @@ namespace dehancer {
              template<class C>
             __device__
             void write_ushort4(T color, C coords) {
-                ushort4 uc =  ushort4({
-                  clamp((ushort)(color.x*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_),
-                  clamp((ushort)(color.y*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_),
-                  clamp((ushort)(color.z*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_),
-                  clamp((ushort)(color.w*_HALF_FLOAT_SIZE_MAX_), (ushort)0, (ushort)_HALF_FLOAT_SIZE_BASE_)
-                });
+                ushort4 uc = dehancer_float4_to_half4(color);
                 surf2Dwrite(uc, surface_, coords.x * sizeof(ushort4) , coords.y , cudaBoundaryModeClamp);
             }
             
